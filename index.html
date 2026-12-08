@@ -1136,7 +1136,14 @@ function renderRef(){$('refBody').innerHTML=`<div class="table-scroll"><table cl
  [['howTo',false],['refDetails',false],['journey',false]].forEach(([id,def])=>{const el=$(id);const st=ui[id];el.open=st!==undefined?st:(def==='desk'?!phone():def);el.addEventListener('toggle',()=>{ui[id]=el.open;save()})});
 
 })();
-$('checkBtn').onclick=check;$('hintBtn').onclick=hint;$('showBtn').onclick=show;$('nextBtn').onclick=nextQ;
+/* Check shows the feedback without pushing the question off the top; Next puts the new question at the top of the screen
+   (ddView: embed.js, also inside Canvas) */
+function revealFb(){if(window.ddView&&$('feedback').innerHTML)ddView.reveal($('feedback'),{keep:$('questionArea')})}
+$('checkBtn').onclick=()=>{check();revealFb()};$('hintBtn').onclick=hint;$('showBtn').onclick=()=>{show();revealFb()};$('nextBtn').onclick=()=>{nextQ();if(window.ddView&&state.mode!=='exam')ddView.toQuestion($('practice'))};
+/* Exam Practice (the generated FBX block, not edited here): same moves after its own Check and New Question */
+$('practice').addEventListener('click',e=>{  // on the parent, so it runs after FBX's own click handler on #fbxHost
+ if(!window.ddView)return;const h=$('fbxHost'),card=h.querySelector('.fbx-card');if(!card)return;
+ if(e.target.closest('.fbx-next'))ddView.toQuestion(card);else if(e.target.closest('.fbx-check'))ddView.reveal(h.querySelector('.fbx-fb'),{keep:h.querySelector('.fbx-q')})});
 $('questionArea').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('option')){}});
 {const rb=$('journeyReset');let armed=0;rb.onclick=()=>{if(!armed){armed=setTimeout(()=>{armed=0;rb.textContent='Reset progress'},4000);rb.textContent='Tap again to confirm reset';return}clearTimeout(armed);armed=0;rb.textContent='Reset progress';journey=jBlank();jSave();renderJourney()}}
 buildModes();renderRef();renderJourney();nextQ();
