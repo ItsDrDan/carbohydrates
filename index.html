@@ -49,6 +49,9 @@ details.directions .tip{margin:8px 18px 16px;background:#fff6d6;border-radius:12
 .action.secondary{background:#f1ece2}.action.secondary:hover{background:#e8e1d3}
 .action.next{background:#263840;color:#fff}.action:disabled{opacity:.55;cursor:default}
 #nextBtn{min-height:44px;padding:8px 18px}
+/* second New Question under the explanation (Dr. Dan, 2026-12-08) */
+.fb-next-row{display:flex;justify-content:flex-end;margin-top:10px}.fb-next-row[hidden]{display:none}#fbNextBtn{min-height:44px;padding:8px 18px}
+@media (max-width:700px){#fbNextBtn{flex:1 1 100%}}
 .footer-note{color:var(--muted);font-size:13px;margin:8px 0}
 .progress-note{margin:8px 0 6px}
 .style-row{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:15px;font-weight:800}
@@ -669,6 +672,7 @@ const MD=h=>{if(!window.ddMath||!h)return h;const o=ddMath.disp(h);return ddMath
 <div class="btn-row"><button class="action primary" id="checkBtn">Check Answer</button><button class="action secondary" id="hintBtn">Hint</button><button class="action secondary" id="showBtn">Show Answer</button></div>
 <div class="hintbox" id="hintBox"></div><div class="feedback" id="feedback" role="status" aria-live="polite"></div>
 <div id="fbxHost"></div>
+<div class="fb-next-row" id="fbNextRow" hidden><button class="action next" id="fbNextBtn" type="button">New Question ↻</button></div>
 </section>
 <details class="card journey" id="journey"><summary><span class="sum-t"><span data-icon="compass" aria-hidden="true"></span> Chemistry Journey</span> <span class="journey-chip" id="jChip">Level 1 • 0 XP</span></summary><div class="body">
 <div class="xp-row"><span id="xpLevel">Level 1</span><div class="xp-track"><div class="xp-fill" id="xpFill"></div></div><span id="xpText">0 / 100 XP</span></div>
@@ -1102,7 +1106,9 @@ function awardXP(assisted){const before=Math.floor(journey.xp/100);if(assisted){
 const state={mode:'classify',q:null,selected:null,done:false,revealed:false,correct:0,streak:0,assisted:0};
 function buildModes(){$('modeGrid').innerHTML=MODES.map(m=>`<button class="mode-btn ${m.id===state.mode?'active':''}" data-mode="${m.id}" aria-pressed="${m.id===state.mode}"><span class="mode-icon"><img src="assets/mode-${m.id}.webp" alt="" width="48" height="48"></span><span class="mode-name">${m.title}</span><small>${m.short}</small></button>`).join('');
  $('modeGrid').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;buildModes();nextQ();if(matchMedia('(max-width:700px)').matches)requestAnimationFrame(()=>requestAnimationFrame(()=>{const c=$('practice');window.scrollTo({top:Math.max(0,scrollY+c.getBoundingClientRect().top-8),behavior:'smooth'})}))})}
-function fb(kind,html){const f=$('feedback');f.className='feedback '+kind;f.innerHTML=html}
+function fb(kind,html){const f=$('feedback');f.className='feedback '+kind;f.innerHTML=html;fbNextSync()}
+/* the lower New Question button shows once an explanation is up (right, wrong or revealed); in Exam Practice it follows FBX's own feedback */
+function fbNextSync(){const r=$('fbNextRow');if(!r)return;let on;if(state.mode==='exam'){const f=$('fbxHost').querySelector('.fbx-fb');on=!!(f&&f.textContent.trim())}else on=!!(state.q&&(state.done||(state.wrongPicks||[]).length)&&$('feedback').innerHTML);r.hidden=!on}
 function nextQ(){if(state.mode==='exam'){examEnter();return}let q;ddKind='';try{q=GEN[state.mode]()}catch(e){console.error(e);ddKind='';q=GEN[state.mode]()}try{q.ddItem=state.mode+'.'+(ddKind||'q')}catch(e){}mascot('normal');state.q=q;state.wrongPicks=[];state.selected=null;state.done=false;state.revealed=false;$('hintBox').className='hintbox';$('hintBox').textContent='';fb('','');
  $('modeTitle').innerHTML='<span class="mode-tag">Mode</span>'+esc(MODES.find(m=>m.id===state.mode).title);$('practice').dataset.mode=state.mode;
  const grid=`<div class="options cols${q.cols||2}${q.struct?' struct-opts':''}" role="group" aria-label="Answer choices">${q.options.map((o,i)=>`<button type="button" class="option" data-key="${esc(o.key)}" aria-pressed="false"><span class="opt-letter">${'ABCD'[i]}</span><span class="opt-body">${MT(o.html)}</span></button>`).join('')}</div>`;
@@ -1111,7 +1117,7 @@ function nextQ(){if(state.mode==='exam'){examEnter();return}let q;ddKind='';try{
  ['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=false);$('progressLabel').textContent=`${MODES.find(m=>m.id===state.mode).short}`;updateStats()}
 /* ===== Exam Practice: Final Boss questions via the shared FBX module ===== */
 let FBXI=null;
-function examEnter(){state.q=null;state.done=true;mascot('normal');$('modeTitle').innerHTML='<span class="mode-tag">Mode</span>Exam Practice';$('practice').dataset.mode='exam';
+function examEnter(){state.q=null;state.done=true;fbNextSync();mascot('normal');$('modeTitle').innerHTML='<span class="mode-tag">Mode</span>Exam Practice';$('practice').dataset.mode='exam';
  if(FBXI)return;if(!window.FBX){$('fbxHost').textContent='Exam Practice could not load. Try reloading the page.';return}
  let d={items:[],topics:[]};try{d=JSON.parse($('fbxItems').textContent)}catch(e){console.error(e)}
  /* centered equations in the explanation (w) and wrong-choice reasons (y) only: q and c feed the question fingerprint, so they stay as they are */
@@ -1153,6 +1159,8 @@ function renderRef(){$('refBody').innerHTML=`<div class="table-scroll"><table cl
    (ddView: embed.js, also inside Canvas) */
 function revealFb(){if(window.ddView&&$('feedback').innerHTML)ddView.reveal($('feedback'),{keep:$('questionArea')})}
 $('checkBtn').onclick=()=>{check();revealFb()};$('hintBtn').onclick=hint;$('showBtn').onclick=()=>{show();revealFb()};$('nextBtn').onclick=()=>{nextQ();if(window.ddView&&state.mode!=='exam')ddView.toQuestion($('practice'))};
+$('fbNextBtn').onclick=()=>{if(state.mode==='exam'){const b=$('fbxHost').querySelector('.fbx-next');if(b)b.click();fbNextSync();return}$('nextBtn').click()};
+new MutationObserver(fbNextSync).observe($('fbxHost'),{childList:true,subtree:true,characterData:true});
 /* Exam Practice (the generated FBX block, not edited here): same moves after its own Check and New Question */
 $('practice').addEventListener('click',e=>{  // on the parent, so it runs after FBX's own click handler on #fbxHost
  if(!window.ddView)return;const h=$('fbxHost'),card=h.querySelector('.fbx-card');if(!card)return;
@@ -1164,7 +1172,7 @@ buildModes();renderRef();renderJourney();nextQ();
 if(window.ddTour)ddTour.init({id:'carbohydrates',button:'#tourSlot',isNew:()=>!journey.xp&&!journey.correct&&!journey.assisted,steps:()=>[
  ['#modeGrid','Start here. Tap a mode to pick what to practice. <b>Exam Practice</b> is final-exam style questions.'],
  ['#questionArea','Your question shows up here. <b>New Question ↻</b> gives you a fresh one.'],
- ['.btn-row','Pick an answer, then press <b>Check Answer</b>. Stuck? <b>Hint</b> gives a clue. <b>Show Answer</b> shows it but earns no point.'],
+ ['.btn-row','Pick an answer, then press <b>Check Answer</b>. Stuck? <b>Hint</b> gives a clue. <b>Show Answer</b> shows it but earns no point. After the explanation, a second <b>New Question ↻</b> button sits right under it.'],
  ['#journey','<b>Chemistry Journey</b>: your XP, level, and badges. Tap it to open. Saved on this device.'],
  ['#refDetails','<b>Reference &amp; rules</b>: aldoses, ketoses, D and L, α and β, and Fischer projections. Tap it to open.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length})});
 
