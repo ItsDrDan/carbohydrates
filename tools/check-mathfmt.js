@@ -3,7 +3,7 @@
 // generates questions in every mode plus the Exam Practice (Final Boss) items, and runs the same display transforms the page runs (MD for "why" text/reasons, MT for prompts/choices/hints).
 // MD falls back to fractions-only when disp() would change the wording (listed as a note).
 // Fails if the wording changes (ddMath.verify), an equation line is empty, a choice/hint gets a block equation, something is set in italic
-// (this game has no italic variables), or the hand-set Exam Practice explanation loses its fraction.
+// (this game has no italic variables), or the sucrose explanation loses its stacked fraction.
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const ddMath = require('../../games/brand/mathfmt.v1.js');
 const file = path.join(__dirname, '..', 'index.html'), src = fs.readFileSync(file, 'utf8');
@@ -20,8 +20,8 @@ for (const m of src.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
   const code = sr ? (/^https?:/.test(sr) ? '' : fs.readFileSync(path.join(__dirname, '..', sr.split('?')[0]), 'utf8')) : m[2];
   if (code.trim()) try { vm.runInContext(code, ctx); } catch (e) { /* page start-up code that needs a real DOM */ }
 }
-vm.runInContext('this.__g = { GEN, MD, MT, reasonFor, fbxEq };', ctx);
-const { GEN, MD, MT, reasonFor, fbxEq } = ctx.__g;
+vm.runInContext('this.__g = { GEN, MD, MT, reasonFor };', ctx);
+const { GEN, MD, MT, reasonFor } = ctx.__g;
 const fbx = JSON.parse(src.match(/<script type="application\/json" id="fbxItems">([\s\S]*?)<\/script>/)[1]);
 
 let n = 0, fail = 0, eqs = 0, frs = 0, kept = []; const bad = (m) => { fail++; if (fail <= 25) console.log('FAIL', m); };
@@ -43,13 +43,13 @@ for (const m of Object.keys(GEN)) for (let i = 0; i < ROUNDS; i++) {
   (q.options || []).forEach(o => { test('T', o.html, m + ' choice'); if (o.key !== q.answer) test('D', reasonFor(q, o.key), m + ' reason'); });
 }
 for (const it of fbx.items) {
-  const out = fbxEq(it); n++; const v = ddMath.verify(it.w, out); if (v.length) bad(`${it.id} w: ${v.join('; ')}`);
+  const out = MD(it.w); n++; const v = ddMath.verify(it.w, out); if (v.length) bad(`${it.id} w: ${v.join('; ')}`);
   if (/<span class="dd-eq">\s*<\/span>/.test(out)) bad(`${it.id} w: empty equation`); eqs += (out.match(/class="dd-eq"/g) || []).length; frs += (out.match(/class="dd-fr"/g) || []).length;
   (it.y || []).forEach(y => test('D', y, it.id + ' y')); test('T', it.h, it.id + ' h');
 }
-// the hand-set sucrose explanation: one centered line with 34.2 g over 342.3 g mol⁻¹ as a stacked fraction
+// the sucrose explanation: one centered line with 34.2 g over 342.3 g mol⁻¹ as a stacked fraction
 const suc = fbx.items.find(it => it.id === 'fb-3B-0426');
-if (suc && !/<span class="dd-eq">[\s\S]*<span class="dd-fr"><span>34\.2 g<\/span><span>342\.3 g mol⁻¹<\/span><\/span>/.test(fbxEq(suc))) bad('fb-3B-0426: hand-set fraction missing');
+if (suc && !/<span class="dd-eq">[\s\S]*<span class="dd-fr"><span>34\.2 g<\/span><span>342\.3 g mol⁻¹<\/span><\/span>/.test(MD(suc.w))) bad('fb-3B-0426: fraction 34.2 g over 342.3 g mol⁻¹ missing');
 // a stand-alone reaction that must be centered
 if (!/dd-eq/.test(MD('Yeast ferments glucose to ethanol and carbon dioxide: C₆H₁₂O₆ → 2 C₂H₅OH + 2 CO₂.'))) bad('fermentation equation was not centered');
 if (kept.length) console.log(`note: ${kept.length} text(s) kept inline because disp() would drop a character, e.g. "${kept[0]}"`);

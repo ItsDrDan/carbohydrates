@@ -643,10 +643,6 @@ function qbWhy(item,picked,ctx){try{return window.QBWhy?(QBWhy.reason(item,picke
    MT = prompts and choices. No italic variables here. If the centered layout would drop a character, the text stays inline. */
 if(window.ddMath)ddMath.config({vars:[],chem:true});
 const MD=h=>{if(!window.ddMath||!h)return h;const o=ddMath.disp(h);return ddMath.verify(h,o).length?ddMath.ts(h):o},MT=h=>window.ddMath?ddMath.ts(h):h;
-/* Exam Practice explanations set by hand where the automatic pass reads them wrong (kept only if the wording is unchanged) */
-function fbxEq(it){const M=window.ddMath;if(!M)return it.w;
- if(it.id==='fb-3B-0426'){const h='Sucrose + H<sub>2</sub>O → glucose + fructose, a 1 : 1 ratio.'+M.eq(M.fr('34.2 g','342.3 g mol⁻¹')+' = 0.0999 mol sucrose → 0.0999 mol glucose × 180.16 g mol⁻¹ = <b>18.0 g</b>')+'36.0 g assumes two glucose per sucrose, which is true for maltose, not sucrose.';if(!M.verify(it.w,h).length)return h}
- return MD(it.w)}
 </script>
 </head>
 <body>
@@ -1117,7 +1113,7 @@ function examEnter(){state.q=null;state.done=true;mascot('normal');$('modeTitle'
  if(FBXI)return;if(!window.FBX){$('fbxHost').textContent='Exam Practice could not load. Try reloading the page.';return}
  let d={items:[],topics:[]};try{d=JSON.parse($('fbxItems').textContent)}catch(e){console.error(e)}
  /* centered equations in the explanation (w) and wrong-choice reasons (y) only: q and c feed the question fingerprint, so they stay as they are */
- d.items.forEach(it=>{it.w=fbxEq(it);if(it.y)it.y=it.y.map(MD)});
+ d.items.forEach(it=>{it.w=MD(it.w);if(it.y)it.y=it.y.map(MD)});
  FBXI=FBX.mount($('fbxHost'),d.items,{topics:d.topics,storageKey:'itsdrdan-carbs-exam-v1',onAnswer:examAnswer})}
 function examAnswer(item,correct,info){
  try{if(window.ddTrack)ddTrack({game:'carbohydrates',course:'3B',mode:'Exam Practice',topic:info.topic,correct:!!correct,...((info&&!info.review&&item)?{item:item.id,pick:info.pick,key:0,ver:info.ver}:{})})}catch(e){}
