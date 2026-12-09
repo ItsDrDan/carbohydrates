@@ -30,7 +30,7 @@ details.directions[open]>summary:after{content:"Hide ▴";font-size:13px;font-we
 details.directions[open] .sum-hint{display:none}
 details.directions ol{margin:0 18px 6px;padding-left:22px;line-height:1.6}
 details.directions .tip{margin:8px 18px 16px;background:#fff6d6;border-radius:12px;padding:9px 12px;font-size:14px}
-.mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}
+.mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0}.mode-grid>.dd-group{grid-column:1/-1;margin:6px 0 0}.mode-grid>.dd-group:first-child{margin-top:0}.btn-row[hidden]{display:none!important}
 .mode-btn{cursor:pointer;text-align:left;border:2px solid var(--ma);border-bottom-width:4px;border-radius:16px;background:linear-gradient(145deg,#ffffffa6,var(--mb));padding:10px 12px 12px;display:grid;grid-template-columns:44px 1fr;grid-template-areas:"i n" "i s";column-gap:10px;align-items:center;min-height:62px;transition:transform .15s}
 .mode-btn:hover{transform:translateY(-2px)}
 .mode-btn.active{border-color:var(--md);border-bottom-width:5px;box-shadow:0 0 0 3px var(--ma);background:linear-gradient(145deg,#fff,var(--mb))}.mode-btn.active .mode-name{color:var(--md)}.mode-btn.active .mode-icon{background:var(--md);color:#fff}
@@ -41,7 +41,7 @@ details.directions .tip{margin:8px 18px 16px;background:#fff6d6;border-radius:12
 .main{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"card side" "card ref" "card vid";gap:14px;align-items:start;margin-top:10px}
 #practice{grid-area:card}#journey{grid-area:side}#refDetails{grid-area:ref}#videoDetails{grid-area:vid}
 .toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.mode-title{margin:0;font-size:26px;font-weight:900}
+.mode-title{margin:0;font-size:26px;font-weight:900;flex:1 1 auto}
 .score{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pill{background:#f1ece2;border-radius:999px;padding:7px 13px;font-weight:800;font-size:14px}
 .action{border:0;border-radius:14px;padding:13px 18px;font-weight:900;font-size:17px;cursor:pointer;min-height:48px}
@@ -120,7 +120,7 @@ details.directions .tip{margin:8px 18px 16px;background:#fff6d6;border-radius:12
  .card{padding:14px}.prompt{font-size:18px}.condensed{font-size:24px}
  .cols3{grid-template-columns:1fr}.options:not(.struct-opts){grid-template-columns:1fr}.option{min-width:0}.opt-body{overflow-wrap:anywhere}.option{font-size:16px;padding:8px 10px}
  .btn-row{grid-template-columns:1fr 1fr;position:sticky;bottom:0;z-index:5;background:linear-gradient(#fff0,#fffcf6 22%);padding:10px 0 8px;margin-bottom:0}.btn-row .primary{grid-column:1/-1}
- #nextBtn{flex:1 1 100%}
+ #nextBtn{flex:none}
  .mode-xp{grid-template-columns:repeat(2,1fr)}
 }
 .video-wrap{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222}.video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -656,28 +656,30 @@ const MD=h=>{if(!window.ddMath||!h)return h;const o=ddMath.disp(h);return ddMath
 <section class="hero"><img class="hero-logo" src="assets/logo-256.webp" alt="Sweet Structures logo: Ringo the sugar ring and Cubie the sugar cube" width="96" height="96" onerror="this.remove()"><div class="hero-text"><span class="badge">Sweet Structures • ItsDrDan • CHEM 3B</span>
 <h1><span class="a">Sweet</span> <span class="b">Structures</span></h1>
 <p class="subtitle">Classify sugars, read Fischer and Haworth structures, and master linkages and reactions.</p></div><div class="hero-emoji mascot" id="mascot" role="img" aria-label="Ringo the sugar ring and Cubie the sugar cube holding a glycosidic oxygen"></div></section>
-<div class="howto-row"><details class="directions" id="howTo"><summary id="howToTitle"><span class="sum-t"><span data-icon="book" aria-hidden="true"></span> How to use this game</span> <span class="sum-hint">Tap to open</span></summary>
-<ol><li><strong>Pick a mode.</strong> Classify Sugars, Fischer Projections, Haworth Rings, Stereochemistry, Di- &amp; Polysaccharides or Sugar Reactions.</li>
+<ol class="dd-steps" aria-label="How to play"><li><i>1</i><span>Pick a mode</span></li><li><i>2</i><span>Answer, then <b>Check</b></span></li><li><i>3</i><span>Stuck? <b><span data-icon="bulb" aria-hidden="true"></span> Hint</b></span></li></ol>
+<div class="dd-help"><span id="tourSlot"></span><details class="dd-tips" id="howTo"><summary>More tips</summary><div>
+<ol style="margin:0;padding-left:20px"><li><strong>Pick a mode.</strong> Classify Sugars, Fischer Projections, Haworth Rings, Stereochemistry, Di- &amp; Polysaccharides or Sugar Reactions.</li>
 <li><strong>Choose an answer</strong> and press Check Answer. Wrong choices are marked so you can try again.</li>
-<li><strong>Need help?</strong> Hint gives a clue. Show Answer reveals the solution but earns no point.</li>
+<li><strong>Need help?</strong> Hint gives a clue. Show answer reveals the solution but earns no point.</li>
+<li><strong>Skip ↻</strong> gives you a different question.</li>
 <li><strong>Exam Practice</strong> mixes in final-exam style questions with drawn Fischer and Haworth structures.</li>
 <li><strong>Earn XP and badges</strong> for independent answers and streaks. Progress is saved in this browser only.</li></ol>
-<p class="tip"><strong>Tip:</strong> For D-sugars, an OH on the right in a Fischer projection points down in the Haworth ring.</p></details><span id="tourSlot"></span></div>
+<p class="tip" style="margin:8px 0 0"><strong>Tip:</strong> For D-sugars, an OH on the right in a Fischer projection points down in the Haworth ring.</p></div></details></div>
 <nav class="mode-grid" id="modeGrid" aria-label="Choose a study mode"></nav>
 <div class="main">
 <section class="card" id="practice">
-<div class="toprow"><h2 class="mode-title" id="modeTitle">Classify Sugars</h2><div class="score"><span class="pill">Correct: <span id="correct">0</span></span><span class="pill">Streak: <span id="streak">0</span> <span data-icon="flame" aria-hidden="true"></span></span><span class="pill">Assisted: <span id="assisted">0</span></span><button class="action next" id="nextBtn">New Question ↻</button></div></div>
+<div class="toprow"><h2 class="mode-title" id="modeTitle">Classify Sugars</h2><button type="button" class="action dd-btn-quiet" id="nextBtn">Skip ↻</button><div class="score"><span class="pill">Correct: <span id="correct">0</span></span><span class="pill">Streak: <span id="streak">0</span> <span data-icon="flame" aria-hidden="true"></span></span><span class="pill">Assisted: <span id="assisted">0</span></span></div></div>
 <p class="footer-note progress-note" id="progressLabel"></p>
 <div id="questionArea"></div>
-<div class="btn-row"><button class="action primary" id="checkBtn">Check Answer</button><button class="action secondary" id="hintBtn">Hint</button><button class="action secondary" id="showBtn">Show Answer</button></div>
+<div class="btn-row dd-answer" id="btnRow"><button class="action dd-btn" id="checkBtn">Check Answer</button><button class="action dd-btn-soft dd-hint" id="hintBtn"><span data-icon="bulb" aria-hidden="true"></span> Hint</button><button class="action dd-btn-soft dd-show" id="showBtn"><span data-icon="eye" aria-hidden="true"></span> Show answer</button></div>
 <div class="hintbox" id="hintBox"></div><div class="feedback" id="feedback" role="status" aria-live="polite"></div>
 <div id="fbxHost"></div>
-<div class="fb-next-row" id="fbNextRow" hidden><button class="action next" id="fbNextBtn" type="button">New Question ↻</button></div>
+<div class="fb-next-row" id="fbNextRow" hidden><button class="action dd-btn dd-wide" id="fbNextBtn" type="button">Next question →</button></div>
 </section>
 <details class="card journey" id="journey"><summary><span class="sum-t"><span data-icon="compass" aria-hidden="true"></span> Chemistry Journey</span> <span class="journey-chip" id="jChip">Level 1 • 0 XP</span></summary><div class="body">
 <div class="xp-row"><span id="xpLevel">Level 1</span><div class="xp-track"><div class="xp-fill" id="xpFill"></div></div><span id="xpText">0 / 100 XP</span></div>
 <p class="xp-note">Earn 10 XP for each independent answer (+2 per streak step, up to +10) and 2 XP for a reveal. Saved in this browser only.</p>
-<div class="mode-xp" id="modeXp"></div><div class="jbadges" id="jbadges"></div><button class="journey-reset" id="journeyReset" type="button">Reset progress</button></div></details>
+<div class="mode-xp" id="modeXp"></div><div class="jbadges" id="jbadges"></div><button class="journey-reset dd-btn-quiet" id="journeyReset" type="button">Reset progress</button></div></details>
 <details class="card collapsible" id="refDetails"><summary><span data-icon="clipboard" aria-hidden="true"></span> Reference &amp; rules</summary><div class="body" id="refBody"></div></details>
 </div>
 <p class="footer-note source-note">Practice topics follow the CHEM 3B carbohydrate chapter. All questions and structures are generated for this game.</p>
@@ -1104,12 +1106,14 @@ function awardXP(assisted){const before=Math.floor(journey.xp/100);if(assisted){
  BADGES.forEach(b=>{if(!journey.badges[b.id]&&b.ok(journey)){journey.badges[b.id]=1;toast('Badge earned: '+b.t);mascot('victory',3500)}});if(Math.floor(journey.xp/100)>before)toast('Level up! You reached level '+(Math.floor(journey.xp/100)+1));jSave();renderJourney()}
 
 const state={mode:'classify',q:null,selected:null,done:false,revealed:false,correct:0,streak:0,assisted:0};
-function buildModes(){$('modeGrid').innerHTML=MODES.map(m=>`<button class="mode-btn ${m.id===state.mode?'active':''}" data-mode="${m.id}" aria-pressed="${m.id===state.mode}"><span class="mode-icon"><img src="assets/mode-${m.id}.webp" alt="" width="48" height="48"></span><span class="mode-name">${m.title}</span><small>${m.short}</small></button>`).join('');
+/* Practice → Test yourself (button standard, 2026-12-08; no Learn modes here): labels only; ids and ?mode= keys unchanged */
+const MODE_GROUPS=[['Practice',['classify','fischer','haworth','stereo','disacc','react']],['Test yourself',['exam']]];
+function buildModes(){$('modeGrid').innerHTML=MODE_GROUPS.map(([g,ids],gi)=>`<h3 class="dd-group"><i>${gi+1}</i>${g}</h3>`+ids.map(id=>MODES.find(m=>m.id===id)).map(m=>`<button class="mode-btn ${m.id===state.mode?'active':''}" data-mode="${m.id}" aria-pressed="${m.id===state.mode}"><span class="mode-icon"><img src="assets/mode-${m.id}.webp" alt="" width="48" height="48"></span><span class="mode-name">${m.title}</span><small>${m.short}</small></button>`).join('')).join('');
  $('modeGrid').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;buildModes();nextQ();if(matchMedia('(max-width:700px)').matches)requestAnimationFrame(()=>requestAnimationFrame(()=>{const c=$('practice');window.scrollTo({top:Math.max(0,scrollY+c.getBoundingClientRect().top-8),behavior:'smooth'})}))})}
 function fb(kind,html){const f=$('feedback');f.className='feedback '+kind;f.innerHTML=html;fbNextSync()}
 /* the lower New Question button shows once an explanation is up (right, wrong or revealed); in Exam Practice it follows FBX's own feedback */
-function fbNextSync(){const r=$('fbNextRow');if(!r)return;let on;if(state.mode==='exam'){const f=$('fbxHost').querySelector('.fbx-fb');on=!!(f&&f.textContent.trim())}else on=!!(state.q&&(state.done||(state.wrongPicks||[]).length)&&$('feedback').innerHTML);r.hidden=!on}
-function nextQ(){if(state.mode==='exam'){examEnter();return}let q;ddKind='';try{q=GEN[state.mode]()}catch(e){console.error(e);ddKind='';q=GEN[state.mode]()}try{q.ddItem=state.mode+'.'+(ddKind||'q')}catch(e){}mascot('normal');state.q=q;state.wrongPicks=[];state.selected=null;state.done=false;state.revealed=false;$('hintBox').className='hintbox';$('hintBox').textContent='';fb('','');
+function fbNextSync(){const r=$('fbNextRow');if(!r)return;let on;if(state.mode==='exam'){const f=$('fbxHost').querySelector('.fbx-fb');on=!!(f&&f.textContent.trim())}else on=!!(state.q&&state.done&&$('feedback').innerHTML);/* a wrong try keeps Check up; Skip ↻ is at the top */r.hidden=!on}
+function nextQ(){if(state.mode==='exam'){examEnter();return}let q;ddKind='';try{q=GEN[state.mode]()}catch(e){console.error(e);ddKind='';q=GEN[state.mode]()}try{q.ddItem=state.mode+'.'+(ddKind||'q')}catch(e){}mascot('normal');state.q=q;state.wrongPicks=[];state.selected=null;state.done=false;$('btnRow').hidden=false;state.revealed=false;$('hintBox').className='hintbox';$('hintBox').textContent='';fb('','');
  $('modeTitle').innerHTML='<span class="mode-tag">Mode</span>'+esc(MODES.find(m=>m.id===state.mode).title);$('practice').dataset.mode=state.mode;
  const grid=`<div class="options cols${q.cols||2}${q.struct?' struct-opts':''}" role="group" aria-label="Answer choices">${q.options.map((o,i)=>`<button type="button" class="option" data-key="${esc(o.key)}" aria-pressed="false"><span class="opt-letter">${'ABCD'[i]}</span><span class="opt-body">${MT(o.html)}</span></button>`).join('')}</div>`;
  $('questionArea').innerHTML=MT(q.html)+grid;
@@ -1129,7 +1133,7 @@ function examAnswer(item,correct,info){
  else{state.assisted++;state.streak=0;awardXP(true);mascot('hmm',2600)}
  updateStats()}
 function updateStats(){$('correct').textContent=state.correct;$('streak').textContent=state.streak;$('assisted').textContent=state.assisted}
-function finish(){ddLog(!state.revealed,state.revealed?'revealed':'');state.done=true;['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=true);const q=state.q;
+function finish(){ddLog(!state.revealed,state.revealed?'revealed':'');state.done=true;['checkBtn','hintBtn','showBtn'].forEach(id=>$(id).disabled=true);/* one filled button at a time (button standard, 2026-12-08): the answer row hides; Next question → shows under the explanation */$('btnRow').hidden=true;const q=state.q;
  $('questionArea').querySelectorAll('.option').forEach(b=>{b.disabled=true;if(b.dataset.key===q.answer)b.classList.add('right')});
  if(state.revealed){state.assisted++;state.streak=0;mascot('normal');fb('good',ico('eye')+' <b>Why it’s right:</b> '+MD(q.why)+'<br><small>Assisted: this question earns no point. Try the next one on your own.</small>'+whyAllP(q));awardXP(true)}
  else{state.correct++;state.streak++;confetti();fb('good',ico('check')+' <b>Correct!</b> <b>Why it’s right:</b> '+MD(q.why)+whyAllP(q));awardXP(false);mascot(state.streak>=3?'wow':'happy',3500)}updateStats()}
@@ -1170,9 +1174,11 @@ $('questionArea').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.cl
 buildModes();renderRef();renderJourney();nextQ();
 /* first-time tour (games/brand/tour.v2.js): once per device for a new student; 🧭 Tour replays it */
 if(window.ddTour)ddTour.init({id:'carbohydrates',button:'#tourSlot',isNew:()=>!journey.xp&&!journey.correct&&!journey.assisted,steps:()=>[
- ['#modeGrid','Start here. Tap a mode to pick what to practice. <b>Exam Practice</b> is final-exam style questions.'],
- ['#questionArea','Your question shows up here. <b>New Question ↻</b> gives you a fresh one.'],
- ['.btn-row','Pick an answer, then press <b>Check Answer</b>. Stuck? <b>Hint</b> gives a clue. <b>Show Answer</b> shows it but earns no point. After the explanation, a second <b>New Question ↻</b> button sits right under it.'],
+ ['#modeGrid','Start here. Tap a mode to pick what to <b>Practice</b>. Then <b>Test yourself</b> with <b>Exam Practice</b>: final-exam style questions.'],
+ ['#questionArea','Your question shows up here.'],
+ ['#nextBtn','Want a different question? Tap <b>Skip ↻</b>.'],
+ ['#btnRow','Pick an answer, then press <b>Check Answer</b>. Stuck? <b>Hint</b> gives a clue. <b>Show answer</b> shows it but earns no point. After you check, <b>Next question →</b> shows up right under the explanation.'],
+ ['.dd-tips','<b>More tips</b>: how to play, and a Fischer-to-Haworth tip.'],
  ['#journey','<b>Chemistry Journey</b>: your XP, level, and badges. Tap it to open. Saved on this device.'],
  ['#refDetails','<b>Reference &amp; rules</b>: aldoses, ketoses, D and L, α and β, and Fischer projections. Tap it to open.']].filter(([q])=>{const e=document.querySelector(q);return e&&e.getClientRects().length})});
 
