@@ -47,9 +47,9 @@ for (const it of fbx.items) {
   if (/<span class="dd-eq">\s*<\/span>/.test(out)) bad(`${it.id} w: empty equation`); eqs += (out.match(/class="dd-eq"/g) || []).length; frs += (out.match(/class="dd-fr"/g) || []).length;
   (it.y || []).forEach(y => test('D', y, it.id + ' y')); test('T', it.h, it.id + ' h');
 }
-// the sucrose explanation: one centered line with 34.2 g over 342.3 g mol⁻¹ as a stacked fraction
+// the sucrose explanation: one centered line with 34.2 g over 342.3 g/mol as a stacked fraction
 const suc = fbx.items.find(it => it.id === 'fb-3B-0426');
-if (suc && !/<span class="dd-eq">[\s\S]*<span class="dd-fr"><span>34\.2 g<\/span><span>342\.3 g mol⁻¹<\/span><\/span>/.test(MD(suc.w))) bad('fb-3B-0426: fraction 34.2 g over 342.3 g mol⁻¹ missing');
+if (suc && !/<span class="dd-eq">[\s\S]*<span class="dd-fr"><span>34\.2 g<\/span><span>342\.3 g\/mol<\/span><\/span>/.test(MD(suc.w))) bad('fb-3B-0426: fraction 34.2 g over 342.3 g/mol missing');
 // a stand-alone reaction that must be centered
 if (!/dd-eq/.test(MD('Yeast ferments glucose to ethanol and carbon dioxide: C₆H₁₂O₆ → 2 C₂H₅OH + 2 CO₂.'))) bad('fermentation equation was not centered');
 if (kept.length) console.log(`note: ${kept.length} text(s) kept inline because disp() would drop a character, e.g. "${kept[0]}"`);
